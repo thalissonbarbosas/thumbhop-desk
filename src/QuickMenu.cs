@@ -49,6 +49,7 @@ class QuickMenu : Overlay
     readonly List<Border> tiles = new List<Border>();
     int index;
     IntPtr before;
+    bool focused;
 
     public static string Label(Command command)
     {
@@ -152,11 +153,25 @@ class QuickMenu : Overlay
         Build();
         double scale = ScaleFor(screen, Dpi);
         ((FrameworkElement)Content).LayoutTransform = new ScaleTransform(scale, scale);
+        // Having the focus also keeps the game or launcher behind from reading the controller,
+        // but a game in exclusive full screen would minimize itself.
+        focused = !(Engine.IsGame(before) && Output.IsExclusive(before));
+        Output.SetNoActivate(Handle, !focused);
+        ShowActivated = focused;
+        if (!focused && Engine.Config.Pause) GamePause.Start(before);
         Show();
         Place(screen, 0.5);
-        // Having the focus also keeps the game or launcher behind from reading the controller.
+        if (!focused) return;
         Output.BringToFront(Handle);
         Activate();
+    }
+
+    // Without the focus, the menu has to notice by itself that another window came to the front.
+    // The game only goes on after every button is up, or it would see the one that closed the menu.
+    public void Check()
+    {
+        if (IsVisible && !focused && Output.GetForegroundWindow() != before) Hide();
+        if (GamePause.Active && !IsVisible && Engine.Released) GamePause.End();
     }
 
     // The first time a window is drawn takes over a second, so do it off the screen when the program starts.
@@ -175,7 +190,7 @@ class QuickMenu : Overlay
     {
         if (!IsVisible) return;
         Hide();
-        if (restore) Output.BringToFront(before);
+        if (restore && focused) Output.BringToFront(before);
     }
 
     public void Press(int key)

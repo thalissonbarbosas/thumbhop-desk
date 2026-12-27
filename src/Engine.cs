@@ -34,13 +34,15 @@ static class Engine
     class Pad
     {
         public int Buttons, Hat, Armed, UiKey, UiNext, ViewAt, HoldAt, R3At;
-        public bool View, ViewUsed, Holding, R3Alone, R3Used;
+        public bool Busy, View, ViewUsed, Holding, R3Alone, R3Used;
     }
 
     static readonly object gate = new object();
     static readonly ManualResetEvent moving = new ManualResetEvent(false);
     static readonly Dictionary<IntPtr, Pad> pads = new Dictionary<IntPtr, Pad>();
     static IntPtr owner, returnTo, checkedWindow;
+    static bool cursorHidden;
+    static long hiddenAt;
     static bool mouse, paused, automatic, leftWindow, fromKeyboard, leftDown, rightDown;
     static int backPhase, backAt, hatKey, hatNext, lastHat, nextCheck, gameSeen, trigger;
     static uint acceptedGame;
@@ -49,6 +51,8 @@ static class Engine
     public static Config Config = new Config();
     public static Func<IntPtr> Front = Output.GetForegroundWindow;
     public static Func<IntPtr, bool> ReadsController = Output.ReadsController;
+    public static Action<bool> ShowCursor = Output.ShowCursor;
+    public static Func<long> CursorAt = Output.CursorAt;
     public static Func<int> Clock = () => Environment.TickCount;
     public static Func<bool> UiActive = () => false;
     public static Action<int> UiKey = delegate { };
@@ -60,6 +64,7 @@ static class Engine
     public static Func<IntPtr, string> PadName = delegate { return ""; };
     public static Action<int> Capture; // receives the next button, or 0 when canceled
 
+    public static bool Released { get { lock (gate) { foreach (Pad pad in pads.Values) if (pad.Busy) return false; return true; } } }
     public static bool MouseOn { get { return mouse; } }
 
     public static void Start()
@@ -84,6 +89,7 @@ static class Engine
             bool newHat = s.Hat != 0 && s.Hat != pad.Hat, viewTap = false;
             pad.Buttons = s.Buttons;
             pad.Hat = s.Hat;
+            pad.Busy = s.Buttons != 0 || Direction(s) != 0;
 
             if (Capture != null)
             {
@@ -247,6 +253,7 @@ static class Engine
                 }
             }
             UpdatePaused();
+            if (cursorHidden && CursorAt() != hiddenAt) { cursorHidden = false; ShowCursor(true); }
             if (!mouse) return;
             if (!paused) HoldingBack(now);
             if (now - nextCheck < 0) return;
@@ -265,6 +272,17 @@ static class Engine
         paused = front != IntPtr.Zero && ReadsController(front);
         ReleaseMouse();
         foreach (Pad pad in pads.Values) pad.Armed = 0;
+        UpdateCursor();
+    }
+
+    // The cursor is only in the way while the controller does not move it. A real mouse brings it back, see Tick.
+    static void UpdateCursor()
+    {
+        bool hide = !mouse || paused;
+        if (hide) hiddenAt = CursorAt();
+        if (hide == cursorHidden) return;
+        cursorHidden = hide;
+        ShowCursor(!hide);
     }
 
     static IntPtr lastDevice;
@@ -325,6 +343,7 @@ static class Engine
             else moving.Reset();
             foreach (Pad pad in pads.Values) pad.Armed = 0;
             UpdatePaused();
+            UpdateCursor();
         }
         if (on && paused && !isAutomatic)
         {
@@ -340,12 +359,12 @@ static class Engine
     {
         IntPtr front = Front();
         if (front != returnTo) leftWindow = true;
-        else if (automatic && leftWindow && !fromKeyboard) { SetMouse(false, false); return; }
+        if (automatic && leftWindow && !fromKeyboard && (front == returnTo || paused)) { SetMouse(false, false); return; }
         if (IsGame(front) && Output.Pid(front) != acceptedGame) { if (++gameSeen >= 2) SetMouse(false, false); }
         else gameSeen = 0;
     }
 
-    static bool IsGame(IntPtr window)
+    public static bool IsGame(IntPtr window)
     {
         if (!Output.FillsScreen(window)) return false;
         string path = Output.ProcessPath(Output.Pid(window));

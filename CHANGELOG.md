@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.2] - 2026-12-27
+
+### Added
+
+- The cursor is hidden while mouse mode is off or waiting. It comes back with mouse mode, or when a real mouse or touchpad moves it.
+- Setting to pause the game while the quick menu is open.
+
+### Fixed
+
+- The quick menu no longer minimizes games in exclusive full screen. It pauses them instead, so they do not react to the buttons pressed in the menu. Nothing is paused while a known anti-cheat is running.
+- In Xbox mode, choosing an app in the open apps screen could end on an empty desktop, because mouse mode clicked at the same time.
+
 ## [1.0.1] - 2026-12-27
 
 ### Fixed

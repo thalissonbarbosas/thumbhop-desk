@@ -23,6 +23,8 @@ static class Strings
         { "main_button", new[] { "Quick menu", "Menu rápido", "Menú rápido" } },
         { "main_detail", new[] { "Hold it alone for the menu, or press another button with it", "Segure sozinho para abrir o menu, ou aperte outro botão junto", "Mantenlo solo para abrir el menú, o pulsa otro botón a la vez" } },
         { "rename_detail", new[] { "Rename this controller", "Mudar o nome deste controle", "Cambiar el nombre de este mando" } },
+        { "pause", new[] { "Pause the game in the menu", "Pausar o jogo no menu", "Pausar el juego en el menú" } },
+        { "pause_detail", new[] { "For games in exclusive full screen. Turn off if you play online", "Para jogos em tela cheia exclusiva. Desligue se jogar online", "Para juegos en pantalla completa exclusiva. Desactívalo si juegas en línea" } },
         { "nvidia", new[] { "NVIDIA overlay shortcuts", "Atalhos do overlay da NVIDIA", "Atajos del overlay de NVIDIA" } },
         { "nvidia_detail", new[] { "R3 and D-pad: up for statistics, right for detail, down for the panel", "R3 e direcional: cima estatísticas, direita detalhes, baixo painel", "R3 y cruceta: arriba estadísticas, derecha detalle, abajo panel" } },
         { "on", new[] { "On", "Ligado", "Activado" } },

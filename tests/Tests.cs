@@ -14,7 +14,8 @@ static class Tests
     static readonly List<string> log = new List<string>();
     static readonly List<int> uiKeys = new List<int>();
     static int now = 1000, failures, menus;
-    static bool ui, launcher;
+    static bool ui, launcher, cursor = true;
+    static long cursorAt;
     static IntPtr front = new IntPtr(10);
 
     static void Report(int buttons, int hat = 0, double lx = 0, double ly = 0, double ry = 0, int trigger = 0)
@@ -45,6 +46,8 @@ static class Tests
         Output.Hook = log.Add;
         Engine.Clock = () => now;
         Engine.Front = () => front;
+        Engine.ShowCursor = show => cursor = show;
+        Engine.CursorAt = () => cursorAt;
         Engine.ReadsController = handle => launcher;
         Engine.UiActive = () => ui;
         Engine.UiKey = uiKeys.Add;
@@ -120,7 +123,14 @@ static class Tests
         Report(0, 0, 1); Wait(300); Report(0); Tap(Engine.A); Tap(Engine.VIEW); Tap(0, 1); Report(Engine.B); Wait(2200); Report(0);
         Check("and gets the controller for itself", "", Take()); Check("with mouse mode waiting", Engine.MouseOn);
         Report(Engine.VIEW); Report(Engine.VIEW | Engine.RB); Report(0); Check("shortcuts still work there", "app 0", Take());
-        launcher = false; front = new IntPtr(12); Tap(Engine.A); Check("the cursor is back in the next app", "mouse 2 0, mouse 4 0", Take()); Engine.SetMouse(false, false);
+        launcher = false; front = new IntPtr(12); Tap(Engine.A); Check("the cursor is back in the next app", "mouse 2 0, mouse 4 0", Take());
+        Check("the cursor is visible in mouse mode", cursor); Engine.SetMouse(false, false); Check("and hidden without it", !cursor);
+        Wait(200); Check("while nobody moves it", !cursor); cursorAt = 5; Wait(100); Check("a real mouse brings it back", cursor);
+        Take(); Report(Engine.VIEW); Report(Engine.VIEW | Engine.A); Report(0); Take(); Check("open apps turn mouse mode on", Engine.MouseOn);
+        launcher = true; front = new IntPtr(13); Tap(Engine.A); Check("but not where the controller already works", "", Take());
+        Wait(1100); Check("and it goes away there", !Engine.MouseOn); launcher = false; front = new IntPtr(12);
+        Report(Engine.A); Check("a held button counts as pressed", !Engine.Released); Report(0, 0, 1); Check("and so does a tilted stick", !Engine.Released); Report(0); Check("until all is released", Engine.Released);
+        Take();
         int captured = -1; Engine.Capture = b => captured = b; Report(Engine.X); Report(0); Check("capture takes one button", captured == Engine.X && Engine.Capture == null);
         Engine.Capture = b => captured = b; Report(0, 1); Report(0); Check("the D-pad cancels it", captured == 0);
         Engine.Config.Assign(Command.Recents, Engine.RB);

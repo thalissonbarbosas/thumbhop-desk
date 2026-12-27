@@ -284,6 +284,12 @@ class SettingsWindow : Window
             startup.Change = delegate { Startup.On = !Startup.On; Render(); };
             startup.Adjust = delegate { startup.Change(); };
             list.Add(startup);
+            Row pause = Make("control", Strings.Get("pause"));
+            pause.Detail = Strings.Get("pause_detail");
+            pause.Value = OnOff(config.Pause);
+            pause.Change = delegate { config.Pause = !config.Pause; Changed(); };
+            pause.Adjust = delegate { pause.Change(); };
+            list.Add(pause);
             Row reset = Make("reset", Strings.Get("reset"));
             reset.Detail = Strings.Get(confirmReset ? "reset_again" : "reset_detail");
             reset.Change = delegate { if (confirmReset) config.Reset(); confirmReset = !confirmReset; Changed(); };

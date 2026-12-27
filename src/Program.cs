@@ -12,7 +12,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyProduct("ThumbHop Desk")]
 [assembly: AssemblyDescription("Control Windows with a gamepad")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Thalisson Barbosa")]
-[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")] // lets WPF follow the scale of each screen
 
 static class Startup
@@ -107,6 +107,7 @@ static class Program
             timer.Tick += delegate
             {
                 Engine.Tick();
+                menu.Check();
                 if (++ticks % 10 == 0) settings.UpdateStatus();
                 if (show.WaitOne(0)) OpenSettings();
                 if (quit.WaitOne(0)) app.Shutdown();
@@ -115,6 +116,8 @@ static class Program
             if (!background) app.Dispatcher.BeginInvoke((Action)OpenSettings);
             app.Run();
             Engine.SetMouse(false, false);
+            Output.ShowCursor(true);
+            GamePause.End();
             tray.Visible = false;
         }
     }
@@ -125,7 +128,7 @@ static class Program
         if (!menu.IsVisible) { action(); return; }
         menu.Close(true);
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
-        timer.Tick += delegate { timer.Stop(); action(); };
+        timer.Tick += delegate { if (GamePause.Active) return; timer.Stop(); action(); };
         timer.Start();
     }
 

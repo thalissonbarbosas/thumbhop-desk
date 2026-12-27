@@ -41,6 +41,9 @@ static class Output
     [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Rect rect);
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr window, int index);
+    [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr window, int index, int value);
+    [DllImport("magnification.dll")] static extern bool MagInitialize();
+    [DllImport("magnification.dll")] static extern bool MagShowSystemCursor(bool show);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder text, int size);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string name, string title);
     [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
@@ -73,6 +76,22 @@ static class Output
         input[0].Y = (int)((y * 65536 + 32768) / height);
         input[0].MouseFlags = 0x0001 | 0x8000 | 0x4000; // move, absolute, across every screen
         SendInput(1, input, 40);
+    }
+
+    static bool magnification;
+
+    // Windows shows the cursor again by itself if this program ends.
+    public static void ShowCursor(bool show)
+    {
+        if (Hook != null || (show && !magnification)) return;
+        if (!magnification) magnification = MagInitialize();
+        MagShowSystemCursor(show);
+    }
+
+    public static long CursorAt()
+    {
+        Point p;
+        return GetCursorPos(out p) ? ((long)p.X << 32) + p.Y : 0;
     }
 
     public static void Keys(params ushort[] keys)
@@ -166,6 +185,7 @@ static class Output
     // Launchers that are made for a controller and read it by themselves while they are in front.
     public static bool ReadsController(IntPtr window)
     {
+        if (ClassName(window) == "ShellUXFrameWindowClass") return true; // open apps in Xbox mode
         string path = ProcessPath(Pid(window));
         if (path.EndsWith("\\ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)) // a frame around the window of the app
         {
@@ -183,6 +203,15 @@ static class Output
         var text = new StringBuilder(200);
         GetClassName(window, text, 200);
         return text.ToString();
+    }
+
+    // In exclusive full screen the window is always on top, and the game minimizes itself when it loses the focus.
+    public static bool IsExclusive(IntPtr window) { return FillsScreen(window) && (GetWindowLong(window, -20) & 8) != 0; }
+
+    public static void SetNoActivate(IntPtr window, bool on)
+    {
+        int style = GetWindowLong(window, -20);
+        SetWindowLong(window, -20, on ? style | 0x08000000 : style & ~0x08000000);
     }
 
     public static bool FillsScreen(IntPtr window)
