@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.1] - 2026-12-27
+
+### Fixed
+
+- Mouse mode no longer moves the cursor while the Xbox app, the Game Bar, Playnite in full screen or Steam Big Picture is in front, because they read the controller too. It waits, and comes back in the next app.
+
 ## [1.0.0] - 2026-12-27
 
 First release.

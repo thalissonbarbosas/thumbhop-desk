@@ -38,6 +38,7 @@ static class Strings
         { "mouse", new[] { "Mouse mode", "Modo mouse", "Modo ratón" } },
         { "mouse_off", new[] { "Turn mouse off", "Desligar mouse", "Apagar ratón" } },
         { "mouse_is_on", new[] { "Mouse mode on", "Modo mouse ligado", "Modo ratón activado" } },
+        { "mouse_waits", new[] { "The controller already works here. The cursor comes when you leave", "O controle já funciona aqui. O cursor aparece quando você sair", "El mando ya funciona aquí. El cursor aparece al salir" } },
         { "mouse_is_off", new[] { "Mouse mode off", "Modo mouse desligado", "Modo ratón desactivado" } },
         { "settings", new[] { "Settings", "Configurações", "Configuración" } },
         { "hold_one_second", new[] { "Hold for 1 second", "Segure por 1 segundo", "Mantén 1 segundo" } },

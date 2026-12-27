@@ -14,7 +14,8 @@ static class Tests
     static readonly List<string> log = new List<string>();
     static readonly List<int> uiKeys = new List<int>();
     static int now = 1000, failures, menus;
-    static bool ui;
+    static bool ui, launcher;
+    static IntPtr front = new IntPtr(10);
 
     static void Report(int buttons, int hat = 0, double lx = 0, double ly = 0, double ry = 0, int trigger = 0)
     {
@@ -43,6 +44,8 @@ static class Tests
 
         Output.Hook = log.Add;
         Engine.Clock = () => now;
+        Engine.Front = () => front;
+        Engine.ReadsController = handle => launcher;
         Engine.UiActive = () => ui;
         Engine.UiKey = uiKeys.Add;
         Engine.OpenMenu = () => menus++;
@@ -112,6 +115,12 @@ static class Tests
         Report(Engine.VIEW); Report(Engine.VIEW | Engine.X); Report(0); Check("the keyboard turns mouse mode on", Engine.MouseOn);
         Report(Engine.VIEW); Report(Engine.VIEW | Engine.X); Report(0); Check("and off when it closes", !Engine.MouseOn); Take();
 
+        Report(Engine.VIEW | Engine.MENU); Wait(1050); Report(0); Wait(50); Report(Engine.A); Take();
+        launcher = true; front = new IntPtr(11); Wait(50); Check("a launcher in front lets the click go", "mouse 4 0", Take()); Report(0);
+        Report(0, 0, 1); Wait(300); Report(0); Tap(Engine.A); Tap(Engine.VIEW); Tap(0, 1); Report(Engine.B); Wait(2200); Report(0);
+        Check("and gets the controller for itself", "", Take()); Check("with mouse mode waiting", Engine.MouseOn);
+        Report(Engine.VIEW); Report(Engine.VIEW | Engine.RB); Report(0); Check("shortcuts still work there", "app 0", Take());
+        launcher = false; front = new IntPtr(12); Tap(Engine.A); Check("the cursor is back in the next app", "mouse 2 0, mouse 4 0", Take()); Engine.SetMouse(false, false);
         int captured = -1; Engine.Capture = b => captured = b; Report(Engine.X); Report(0); Check("capture takes one button", captured == Engine.X && Engine.Capture == null);
         Engine.Capture = b => captured = b; Report(0, 1); Report(0); Check("the D-pad cancels it", captured == 0);
         Engine.Config.Assign(Command.Recents, Engine.RB);

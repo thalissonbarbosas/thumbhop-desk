@@ -42,6 +42,7 @@ static class Output
     [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr window, out Rect rect);
     [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr window, int index);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr window, StringBuilder text, int size);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr FindWindowEx(IntPtr parent, IntPtr after, string name, string title);
     [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr process, uint flags, StringBuilder text, ref int size);
@@ -160,6 +161,21 @@ static class Output
             return QueryFullProcessImageName(process, 0, text, ref size) ? text.ToString() : "";
         }
         finally { CloseHandle(process); }
+    }
+
+    // Launchers that are made for a controller and read it by themselves while they are in front.
+    public static bool ReadsController(IntPtr window)
+    {
+        string path = ProcessPath(Pid(window));
+        if (path.EndsWith("\\ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)) // a frame around the window of the app
+        {
+            IntPtr app = FindWindowEx(window, IntPtr.Zero, "Windows.UI.Core.CoreWindow", null);
+            if (app != IntPtr.Zero) path = ProcessPath(Pid(app));
+        }
+        if (path.IndexOf("\\Microsoft.GamingApp_", StringComparison.OrdinalIgnoreCase) >= 0) return true; // Xbox
+        if (path.IndexOf("\\Microsoft.XboxGamingOverlay_", StringComparison.OrdinalIgnoreCase) >= 0) return true; // Game Bar
+        if (path.EndsWith("\\Playnite.FullscreenApp.exe", StringComparison.OrdinalIgnoreCase)) return true;
+        return path.EndsWith("\\steamwebhelper.exe", StringComparison.OrdinalIgnoreCase) && FillsScreen(window); // Big Picture
     }
 
     public static string ClassName(IntPtr window)

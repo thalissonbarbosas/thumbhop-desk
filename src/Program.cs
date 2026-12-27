@@ -12,7 +12,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyProduct("ThumbHop Desk")]
 [assembly: AssemblyDescription("Control Windows with a gamepad")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Thalisson Barbosa")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")] // lets WPF follow the scale of each screen
 
 static class Startup

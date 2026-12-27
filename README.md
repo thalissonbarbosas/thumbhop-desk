@@ -44,7 +44,7 @@ With an NVIDIA card, R3 and the D-pad control the NVIDIA overlay: up for the sta
 
 ## Mouse mode
 
-It turns on by itself in open apps, notifications, quick settings and the keyboard, and off again when you return to where you were or a game opens in full screen.
+It turns on by itself in open apps, notifications, quick settings and the keyboard, and off again when you return to where you were or a game opens in full screen. In launchers that already work with a controller (Xbox, Game Bar, Playnite in full screen and Steam Big Picture) it waits, so the two do not answer to the same button.
 
 | Control | Action |
 |---|---|

@@ -40,13 +40,15 @@ static class Engine
     static readonly object gate = new object();
     static readonly ManualResetEvent moving = new ManualResetEvent(false);
     static readonly Dictionary<IntPtr, Pad> pads = new Dictionary<IntPtr, Pad>();
-    static IntPtr owner, returnTo;
-    static bool mouse, automatic, leftWindow, fromKeyboard, leftDown, rightDown;
+    static IntPtr owner, returnTo, checkedWindow;
+    static bool mouse, paused, automatic, leftWindow, fromKeyboard, leftDown, rightDown;
     static int backPhase, backAt, hatKey, hatNext, lastHat, nextCheck, gameSeen, trigger;
     static uint acceptedGame;
     static double lx, ly, rx, ry, moveX, moveY, scrollX, scrollY;
 
     public static Config Config = new Config();
+    public static Func<IntPtr> Front = Output.GetForegroundWindow;
+    public static Func<IntPtr, bool> ReadsController = Output.ReadsController;
     public static Func<int> Clock = () => Environment.TickCount;
     public static Func<bool> UiActive = () => false;
     public static Action<int> UiKey = delegate { };
@@ -149,7 +151,8 @@ static class Engine
                 Output.Vibrate();
             }
 
-            if (mouse && device == owner) MouseReport(pad, s, pressed, released, viewTap, now);
+            UpdatePaused();
+            if (mouse && !paused && device == owner) MouseReport(pad, s, pressed, released, viewTap, now);
         }
     }
 
@@ -243,12 +246,25 @@ static class Engine
                     if (UiActive()) UiKey(pad.UiKey);
                 }
             }
+            UpdatePaused();
             if (!mouse) return;
-            HoldingBack(now);
+            if (!paused) HoldingBack(now);
             if (now - nextCheck < 0) return;
             nextCheck = now + 500;
             CheckWindow();
         }
+    }
+
+    // Two programs would answer to the same buttons, so the cursor waits until the launcher leaves the front.
+    // The touch keyboard is the exception, because it can only be used with the cursor.
+    static void UpdatePaused()
+    {
+        IntPtr front = mouse && !fromKeyboard ? Front() : IntPtr.Zero;
+        if (front == checkedWindow) return;
+        checkedWindow = front;
+        paused = front != IntPtr.Zero && ReadsController(front);
+        ReleaseMouse();
+        foreach (Pad pad in pads.Values) pad.Armed = 0;
     }
 
     static IntPtr lastDevice;
@@ -302,12 +318,18 @@ static class Engine
             if (on)
             {
                 owner = lastDevice;
-                returnTo = Output.GetForegroundWindow();
+                returnTo = Front();
                 acceptedGame = Output.Pid(returnTo); // turned on inside a game: respect that
                 moving.Set();
             }
             else moving.Reset();
             foreach (Pad pad in pads.Values) pad.Armed = 0;
+            UpdatePaused();
+        }
+        if (on && paused && !isAutomatic)
+        {
+            Notify(Strings.Get("mouse_waits"), true);
+            return;
         }
         string name = on ? PadName(owner) : "";
         Notify(Strings.Get(on ? "mouse_is_on" : "mouse_is_off") + (name == "" ? "" : "  ·  " + name), on);
@@ -316,7 +338,7 @@ static class Engine
 
     static void CheckWindow()
     {
-        IntPtr front = Output.GetForegroundWindow();
+        IntPtr front = Front();
         if (front != returnTo) leftWindow = true;
         else if (automatic && leftWindow && !fromKeyboard) { SetMouse(false, false); return; }
         if (IsGame(front) && Output.Pid(front) != acceptedGame) { if (++gameSeen >= 2) SetMouse(false, false); }
@@ -409,7 +431,7 @@ static class Engine
     {
         lock (gate)
         {
-            if (!mouse) return;
+            if (!mouse || paused) return;
             double ux, uy;
             double move = Curve(lx, ly, out ux, out uy) * SPEED * Config.Speed / 100 * (trigger > 0 ? SLOW : trigger < 0 ? FAST : 1) * seconds;
             if (move == 0) moveX = moveY = 0;
