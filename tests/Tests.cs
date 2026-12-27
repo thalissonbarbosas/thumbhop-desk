@@ -14,7 +14,7 @@ static class Tests
     static readonly List<string> log = new List<string>();
     static readonly List<int> uiKeys = new List<int>();
     static int now = 1000, failures, menus;
-    static bool ui, launcher, cursor = true;
+    static bool needs, ui, launcher, cursor = true;
     static long cursorAt;
     static IntPtr front = new IntPtr(10);
 
@@ -46,6 +46,8 @@ static class Tests
         Output.Hook = log.Add;
         Engine.Clock = () => now;
         Engine.Front = () => front;
+        Engine.RecentsReadController = false;
+        Engine.NeedsMouse = handle => needs;
         Engine.ShowCursor = show => cursor = show;
         Engine.CursorAt = () => cursorAt;
         Engine.ReadsController = handle => launcher;
@@ -128,7 +130,17 @@ static class Tests
         Wait(200); Check("while nobody moves it", !cursor); cursorAt = 5; Wait(100); Check("a real mouse brings it back", cursor);
         Take(); Report(Engine.VIEW); Report(Engine.VIEW | Engine.A); Report(0); Take(); Check("open apps turn mouse mode on", Engine.MouseOn);
         launcher = true; front = new IntPtr(13); Tap(Engine.A); Check("but not where the controller already works", "", Take());
-        Wait(1100); Check("and it goes away there", !Engine.MouseOn); launcher = false; front = new IntPtr(12);
+        Wait(1100); Check("it waits there", Engine.MouseOn && !cursor); launcher = false; front = new IntPtr(14); Wait(100); Check("and comes in the chosen app", Engine.MouseOn && cursor);
+        front = new IntPtr(12); Wait(1100); Check("until the first window is back", !Engine.MouseOn);
+        needs = true; front = new IntPtr(15); Take(); Tap(Engine.A); Check("a launcher without controller support turns mouse mode on", Engine.MouseOn); Check("without clicking", "", Take());
+        Tap(Engine.A); Check("then A clicks", "mouse 2 0, mouse 4 0", Take());
+        Report(Engine.VIEW | Engine.MENU); Wait(1050); Report(0); Tap(Engine.A); Check("turned off there, it stays off", !Engine.MouseOn);
+        needs = false; front = new IntPtr(12); Tap(Engine.A); needs = true; front = new IntPtr(15); Report(0, 0, 1); Report(0); Check("until the launcher opens again", Engine.MouseOn);
+        Engine.RecentsReadController = true; Take(); Tap(Engine.R3); Check("open apps make mouse mode wait at once", !cursor); Take(); Tap(Engine.A); Check("before the screen even shows", "", Take());
+        launcher = true; front = new IntPtr(16); Wait(2000); Tap(Engine.A); Check("and while it is open", "", Take()); launcher = false; front = new IntPtr(17); Wait(100); Tap(Engine.A); Check("then A clicks in the chosen app", "mouse 2 0, mouse 4 0", Take());
+        Tap(Engine.R3); Take(); Wait(1700); Tap(Engine.A); Check("or here, if the screen did not open", "mouse 2 0, mouse 4 0", Take());
+        Engine.SetMouse(false, false); needs = false; front = new IntPtr(12); Take(); Report(Engine.VIEW); Report(Engine.VIEW | Engine.A); Report(0); Check("open apps do not turn mouse mode on", "keys 5B+09", Take()); Check("when the controller works there", !Engine.MouseOn);
+        Engine.RecentsReadController = false; Tap(Engine.A); Take();
         Report(Engine.A); Check("a held button counts as pressed", !Engine.Released); Report(0, 0, 1); Check("and so does a tilted stick", !Engine.Released); Report(0); Check("until all is released", Engine.Released);
         Take();
         int captured = -1; Engine.Capture = b => captured = b; Report(Engine.X); Report(0); Check("capture takes one button", captured == Engine.X && Engine.Capture == null);

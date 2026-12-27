@@ -41,6 +41,9 @@ static class Engine
     static readonly ManualResetEvent moving = new ManualResetEvent(false);
     static readonly Dictionary<IntPtr, Pad> pads = new Dictionary<IntPtr, Pad>();
     static IntPtr owner, returnTo, checkedWindow;
+    static int switching;
+    static IntPtr mouseWindow, refusedWindow;
+    static bool needsMouse;
     static bool cursorHidden;
     static long hiddenAt;
     static bool mouse, paused, automatic, leftWindow, fromKeyboard, leftDown, rightDown;
@@ -51,6 +54,8 @@ static class Engine
     public static Config Config = new Config();
     public static Func<IntPtr> Front = Output.GetForegroundWindow;
     public static Func<IntPtr, bool> ReadsController = Output.ReadsController;
+    public static bool RecentsReadController = Output.RecentsReadController;
+    public static Func<IntPtr, bool> NeedsMouse = Output.NeedsMouse;
     public static Action<bool> ShowCursor = Output.ShowCursor;
     public static Func<long> CursorAt = Output.CursorAt;
     public static Func<int> Clock = () => Environment.TickCount;
@@ -157,9 +162,27 @@ static class Engine
                 Output.Vibrate();
             }
 
+            if (!mouse && !pad.View && ((pressed & ~VIEW) != 0 || Direction(s) != 0) && WantsMouse())
+            {
+                lastDevice = device;
+                SetMouse(true, false);
+                return; // this press only wakes the cursor up
+            }
             UpdatePaused();
             if (mouse && !paused && device == owner) MouseReport(pad, s, pressed, released, viewTap, now);
         }
+    }
+
+    static bool WantsMouse()
+    {
+        IntPtr front = Front();
+        if (front != mouseWindow)
+        {
+            mouseWindow = front;
+            needsMouse = NeedsMouse(front);
+            refusedWindow = IntPtr.Zero;
+        }
+        return needsMouse && front != refusedWindow;
     }
 
     static int Direction(PadState s)
@@ -196,7 +219,7 @@ static class Engine
         if ((pressed & L3) != 0) Output.Keys(Output.ALT, Output.TAB);
         if ((pressed & R3) != 0) { pad.R3At = now; pad.R3Alone = true; }
         if ((s.Buttons & R3) != 0 && (s.Hat != 0 || (s.Buttons & ~R3) != 0)) pad.R3Alone = false;
-        if ((released & R3) != 0 && pad.R3Alone && now - pad.R3At < 600) Output.Keys(Output.WIN, Output.TAB);
+        if ((released & R3) != 0 && pad.R3Alone && now - pad.R3At < 600) OpenRecents();
         if ((released & MENU) != 0) Output.Keys(Output.ENTER);
         if (viewTap) Output.Keys(Output.ESC);
 
@@ -267,7 +290,9 @@ static class Engine
     static void UpdatePaused()
     {
         IntPtr front = mouse && !fromKeyboard ? Front() : IntPtr.Zero;
-        if (front == checkedWindow) return;
+        bool late = switching != 0 && Clock() - switching >= 0; // the open apps did not come
+        if (front == checkedWindow && !late) return;
+        switching = 0;
         checkedWindow = front;
         paused = front != IntPtr.Zero && ReadsController(front);
         ReleaseMouse();
@@ -301,8 +326,12 @@ static class Engine
                     case Command.App1: OpenApp(0); break;
                     case Command.App2: OpenApp(1); break;
                     case Command.Settings: OpenSettings(); break;
-                    case Command.Mouse: SetMouse(!mouse, false); break;
-                    case Command.Recents: AutomaticMouse(false); Output.Keys(Output.WIN, Output.TAB); break;
+                    case Command.Mouse:
+                        SetMouse(!mouse, false);
+                        WantsMouse();
+                        refusedWindow = mouse ? IntPtr.Zero : mouseWindow; // turned off here on purpose
+                        break;
+                    case Command.Recents: OpenRecents(); break;
                     case Command.Notifications: AutomaticMouse(false); Output.Keys(Output.WIN, 'N'); break;
                     case Command.QuickSettings: AutomaticMouse(false); Output.Keys(Output.WIN, 'A'); break;
                     case Command.Keyboard:
@@ -312,6 +341,20 @@ static class Engine
                 }
             }
         });
+    }
+
+    // The screen takes a moment to open, so mouse mode starts to wait right away.
+    static void OpenRecents()
+    {
+        if (!RecentsReadController) AutomaticMouse(false);
+        else if (mouse)
+        {
+            ReleaseMouse();
+            paused = true;
+            switching = Clock() + 1500;
+            UpdateCursor();
+        }
+        Output.Keys(Output.WIN, Output.TAB);
     }
 
     // These screens need a cursor. Mouse mode goes away when the window that was in front comes back.
@@ -359,7 +402,7 @@ static class Engine
     {
         IntPtr front = Front();
         if (front != returnTo) leftWindow = true;
-        if (automatic && leftWindow && !fromKeyboard && (front == returnTo || paused)) { SetMouse(false, false); return; }
+        if (automatic && leftWindow && !fromKeyboard && front == returnTo) { SetMouse(false, false); return; }
         if (IsGame(front) && Output.Pid(front) != acceptedGame) { if (++gameSeen >= 2) SetMouse(false, false); }
         else gameSeen = 0;
     }

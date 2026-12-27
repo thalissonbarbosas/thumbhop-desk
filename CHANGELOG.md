@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.3] - 2026-12-27
+
+### Added
+
+- Mouse mode turns on by itself in the desktop version of Playnite, which has no controller support.
+
+### Fixed
+
+- The open apps screen already works with a controller, on the desktop too, so mouse mode no longer turns on there. If it was on, it waits and comes back in the chosen app.
+
 ## [1.0.2] - 2026-12-27
 
 ### Added

@@ -182,10 +182,15 @@ static class Output
         finally { CloseHandle(process); }
     }
 
+    // Newer builds of Windows 11 let the controller choose in the open apps screen. Older ones need the cursor there.
+    public static readonly bool RecentsReadController = Environment.OSVersion.Version.Build >= 26200;
+
     // Launchers that are made for a controller and read it by themselves while they are in front.
     public static bool ReadsController(IntPtr window)
     {
-        if (ClassName(window) == "ShellUXFrameWindowClass") return true; // open apps in Xbox mode
+        string name = ClassName(window);
+        if (name == "ShellUXFrameWindowClass") return true; // open apps in Xbox mode
+        if (RecentsReadController && (name == "XamlExplorerHostIslandWindow" || name == "ForegroundStaging")) return true; // open apps on the desktop, and the step before it
         string path = ProcessPath(Pid(window));
         if (path.EndsWith("\\ApplicationFrameHost.exe", StringComparison.OrdinalIgnoreCase)) // a frame around the window of the app
         {
@@ -197,6 +202,9 @@ static class Output
         if (path.EndsWith("\\Playnite.FullscreenApp.exe", StringComparison.OrdinalIgnoreCase)) return true;
         return path.EndsWith("\\steamwebhelper.exe", StringComparison.OrdinalIgnoreCase) && FillsScreen(window); // Big Picture
     }
+
+    // Launchers that only work with a mouse.
+    public static bool NeedsMouse(IntPtr window) { return ProcessPath(Pid(window)).EndsWith("\\Playnite.DesktopApp.exe", StringComparison.OrdinalIgnoreCase); }
 
     public static string ClassName(IntPtr window)
     {

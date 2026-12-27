@@ -44,7 +44,7 @@ With an NVIDIA card, R3 and the D-pad control the NVIDIA overlay: up for the sta
 
 ## Mouse mode
 
-It turns on by itself in open apps, notifications, quick settings and the keyboard, and off again when you return to where you were or a game opens in full screen. Where the controller already works (the Xbox app, open apps in Xbox mode, Game Bar, Playnite in full screen and Steam Big Picture) it waits, so the two do not answer to the same button. While it is off or waiting, the cursor is hidden until a real mouse moves.
+It turns on by itself in notifications, quick settings and the keyboard, and off again when you return to where you were or a game opens in full screen. Where the controller already works (the Xbox app, the open apps screen, Game Bar, Playnite in full screen and Steam Big Picture) it waits, so the two do not answer to the same button. In the desktop version of Playnite, which has no controller support, any button or stick turns it on. While it is off or waiting, the cursor is hidden until a real mouse moves.
 
 Games in exclusive full screen are paused while the quick menu is open, because they would react to the same buttons. An online game may disconnect if it stays paused, so this can be turned off in the settings. Nothing is paused while a known anti-cheat is running.
 
