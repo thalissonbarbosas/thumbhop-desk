@@ -1,0 +1,140 @@
+using System;
+using System.IO;
+using System.Reflection;
+using System.Runtime.Versioning;
+using System.Threading;
+using System.Windows;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using Forms = System.Windows.Forms;
+
+[assembly: AssemblyTitle("ThumbHop Desk")]
+[assembly: AssemblyProduct("ThumbHop Desk")]
+[assembly: AssemblyDescription("Control Windows with a gamepad")]
+[assembly: AssemblyCopyright("Copyright (c) 2026 Thalisson Barbosa")]
+[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: TargetFramework(".NETFramework,Version=v4.8")] // lets WPF follow the scale of each screen
+
+static class Startup
+{
+    const string KEY = @"Software\Microsoft\Windows\CurrentVersion\Run", NAME = "ThumbHop Desk";
+
+    public static bool On
+    {
+        get { using (var key = Registry.CurrentUser.OpenSubKey(KEY)) return key != null && key.GetValue(NAME) != null; }
+        set
+        {
+            using (var key = Registry.CurrentUser.CreateSubKey(KEY))
+            {
+                if (value) key.SetValue(NAME, "\"" + Assembly.GetExecutingAssembly().Location + "\" --background");
+                else key.DeleteValue(NAME, false);
+            }
+        }
+    }
+}
+
+static class Program
+{
+    static PadReader reader;
+    static QuickMenu menu;
+    static SettingsWindow settings;
+    static Toast toast;
+
+    // --background starts without the settings window, --exit closes the running copy.
+    [STAThread]
+    static void Main(string[] args)
+    {
+        bool background = Array.IndexOf(args, "--background") >= 0, exit = Array.IndexOf(args, "--exit") >= 0, first;
+        using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ThumbHopDeskShow"))
+        using (var quit = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ThumbHopDeskQuit"))
+        using (new Mutex(true, @"Local\ThumbHopDesk", out first))
+        {
+            if (!first || exit)
+            {
+                if (exit) { if (!first) quit.Set(); }
+                else if (!background) show.Set();
+                return;
+            }
+            Run(show, quit, background);
+        }
+    }
+
+    static void Run(EventWaitHandle show, EventWaitHandle quit, bool background)
+    {
+        var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+        bool firstRun = !File.Exists(Config.File);
+        Engine.Config = Config.Load();
+        if (firstRun)
+        {
+            try { Apps.Suggest(Engine.Config); } catch (Exception) { }
+            Engine.Config.Save();
+        }
+
+        menu = new QuickMenu();
+        menu.Prepare();
+        toast = new Toast();
+        reader = new PadReader();
+        settings = new SettingsWindow(() => reader.Count);
+
+        Engine.PadName = reader.NameOf;
+        Engine.UiActive = () => menu.IsVisible || (settings.IsActive && !Engine.MouseOn);
+        Engine.UiKey = key => { if (menu.IsVisible) menu.Press(key); else settings.Press(key); };
+        Engine.OpenMenu = () => { if (!menu.IsVisible) menu.Open(); };
+        Engine.Defer = Defer;
+        Engine.Notify = toast.Say;
+        Engine.OpenSettings = OpenSettings;
+        Engine.OpenApp = slot => { if (!Apps.Open(Engine.Config.AppIds[slot])) toast.Say(Strings.Get("not_installed"), false); };
+        Engine.Start();
+
+        using (var tray = new Forms.NotifyIcon())
+        {
+            tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
+            tray.Text = "ThumbHop Desk";
+            tray.ContextMenuStrip = new Forms.ContextMenuStrip();
+            tray.ContextMenuStrip.Opening += (s, e) =>
+            {
+                e.Cancel = false;
+                var items = tray.ContextMenuStrip.Items;
+                items.Clear();
+                items.Add(Strings.Get("settings"), null, delegate { OpenSettings(); });
+                items.Add(Strings.Get("quit"), null, delegate { app.Shutdown(); });
+            };
+            tray.MouseClick += (s, e) => { if (e.Button == Forms.MouseButtons.Left) OpenSettings(); };
+            tray.Visible = true;
+
+            int ticks = 0;
+            var timer = new DispatcherTimer(DispatcherPriority.Input) { Interval = TimeSpan.FromMilliseconds(50) };
+            timer.Tick += delegate
+            {
+                Engine.Tick();
+                if (++ticks % 10 == 0) settings.UpdateStatus();
+                if (show.WaitOne(0)) OpenSettings();
+                if (quit.WaitOne(0)) app.Shutdown();
+            };
+            timer.Start();
+            if (!background) app.Dispatcher.BeginInvoke((Action)OpenSettings);
+            app.Run();
+            Engine.SetMouse(false, false);
+            tray.Visible = false;
+        }
+    }
+
+    // Windows needs a moment to give the focus back before it accepts a shortcut.
+    static void Defer(Action action)
+    {
+        if (!menu.IsVisible) { action(); return; }
+        menu.Close(true);
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(120) };
+        timer.Tick += delegate { timer.Stop(); action(); };
+        timer.Start();
+    }
+
+    static void OpenSettings()
+    {
+        Engine.SetMouse(false, false);
+        settings.Show();
+        if (settings.WindowState == WindowState.Minimized) settings.WindowState = WindowState.Normal;
+        Output.BringToFront(new System.Windows.Interop.WindowInteropHelper(settings).Handle);
+        settings.Activate();
+    }
+}
