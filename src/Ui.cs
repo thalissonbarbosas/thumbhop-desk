@@ -117,7 +117,7 @@ static class Ui
 
     static DrawingImage logo;
 
-    // The thumbstick of the ThumbHop logo, in blue. Same drawing as docs/icon.svg.
+    // The thumbstick of the ThumbHop logo, in indigo. Same drawing as docs/icon.svg.
     public static DrawingImage Logo
     {
         get
@@ -125,10 +125,11 @@ static class Ui
             if (logo != null) return logo;
             var group = new DrawingGroup();
             Action<uint, string> add = (fill, data) => group.Children.Add(new GeometryDrawing(Brush(Theme.Rgb(fill)), null, Geometry.Parse(data)));
-            add(0x0F5CA8, "M26,0h52a26,26 0 0 1 26,26v52a26,26 0 0 1 -26,26h-52a26,26 0 0 1 -26,-26v-52a26,26 0 0 1 26,-26z");
-            add(0xFCA311, "M30,21h44a9,9 0 0 1 0,18h-44a9,9 0 0 1 0,-18z");
-            add(0xF1F2F5, "M43,43h18v14a5,5 0 0 1 -5,5h-8a5,5 0 0 1 -5,-5z");
-            add(0xF1F2F5, "M27,84a25,16 0 0 1 50,0z");
+            add(0xBFD0DA, "M26,0h52a26,26 0 0 1 26,26v52a26,26 0 0 1 -26,26h-52a26,26 0 0 1 -26,-26v-52a26,26 0 0 1 26,-26z");
+            add(0xFFFFFF, "M26,1.5h52a24.5,24.5 0 0 1 24.5,24.5v52a24.5,24.5 0 0 1 -24.5,24.5h-52a24.5,24.5 0 0 1 -24.5,-24.5v-52a24.5,24.5 0 0 1 24.5,-24.5z");
+            add(0x7F95EC, "M30,21h44a9,9 0 0 1 0,18h-44a9,9 0 0 1 0,-18z");
+            add(0x4657AF, "M43,43h18v14a5,5 0 0 1 -5,5h-8a5,5 0 0 1 -5,-5z");
+            add(0x4657AF, "M27,84a25,16 0 0 1 50,0z");
             group.Freeze();
             logo = new DrawingImage(group);
             logo.Freeze();
