@@ -143,6 +143,10 @@ static class Tests
         Engine.RecentsReadController = false; Tap(Engine.A); Take();
         Report(Engine.A); Check("a held button counts as pressed", !Engine.Released); Report(0, 0, 1); Check("and so does a tilted stick", !Engine.Released); Report(0); Check("until all is released", Engine.Released);
         Take();
+        Check("the version comes from the address of the release", "1.10.2", "" + Updater.VersionIn("https://github.com/a/b/releases/tag/v1.10.2"));
+        Check("which may not have one", Updater.VersionIn("https://github.com/a/b/releases") == null && Updater.VersionIn(null) == null && Updater.VersionIn("x/tag/vnext") == null);
+        Check("1.10 is newer than 1.9", Updater.VersionIn("/tag/v1.10.0") > Updater.VersionIn("/tag/v1.9.9"));
+        Check("the hash is the one of the file", "ab12", Updater.HashIn("ffff  other.exe\nAB12  a.exe\n", "a.exe")); Check("or none", "", Updater.HashIn("ab12  b.exe\n", "a.exe"));
         int captured = -1; Engine.Capture = b => captured = b; Report(Engine.X); Report(0); Check("capture takes one button", captured == Engine.X && Engine.Capture == null);
         Engine.Capture = b => captured = b; Report(0, 1); Report(0); Check("the D-pad cancels it", captured == 0);
         Engine.Config.Assign(Command.Recents, Engine.RB);

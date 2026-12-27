@@ -12,7 +12,7 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyProduct("ThumbHop Desk")]
 [assembly: AssemblyDescription("Control Windows with a gamepad")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Thalisson Barbosa")]
-[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")] // lets WPF follow the scale of each screen
 
 static class Startup
@@ -41,25 +41,32 @@ static class Program
     static Toast toast;
 
     // --background starts without the settings window, --exit closes the running copy.
+    // --updated waits for the version that was just replaced to close.
     [STAThread]
     static void Main(string[] args)
     {
+        bool updated = Array.IndexOf(args, "--updated") >= 0;
         bool background = Array.IndexOf(args, "--background") >= 0, exit = Array.IndexOf(args, "--exit") >= 0, first;
         using (var show = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ThumbHopDeskShow"))
         using (var quit = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\ThumbHopDeskQuit"))
-        using (new Mutex(true, @"Local\ThumbHopDesk", out first))
+        using (var mutex = new Mutex(true, @"Local\ThumbHopDesk", out first))
         {
+            if (!first && updated)
+            {
+                try { first = mutex.WaitOne(15000); }
+                catch (AbandonedMutexException) { first = true; }
+            }
             if (!first || exit)
             {
                 if (exit) { if (!first) quit.Set(); }
                 else if (!background) show.Set();
                 return;
             }
-            Run(show, quit, background);
+            Run(show, quit, background, updated);
         }
     }
 
-    static void Run(EventWaitHandle show, EventWaitHandle quit, bool background)
+    static void Run(EventWaitHandle show, EventWaitHandle quit, bool background, bool updated)
     {
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         bool firstRun = !File.Exists(Config.File);
@@ -85,6 +92,10 @@ static class Program
         Engine.OpenSettings = OpenSettings;
         Engine.OpenApp = slot => { if (!Apps.Open(Engine.Config.AppIds[slot])) toast.Say(Strings.Get("not_installed"), false); };
         Engine.Start();
+        Updater.CleanUp();
+        Updater.OnWindow = action => app.Dispatcher.BeginInvoke(action);
+        Updater.Changed = settings.UpdateChanged;
+        Updater.Restart = () => { Updater.StartNew(!settings.IsVisible); app.Shutdown(); };
 
         using (var tray = new Forms.NotifyIcon())
         {
@@ -109,10 +120,17 @@ static class Program
                 Engine.Tick();
                 menu.Check();
                 if (++ticks % 10 == 0) settings.UpdateStatus();
+                if (ticks % 1200 == 600) { Updater.CleanUp(); Updater.Daily(); }
+                if (ticks % 20 == 0 && Updater.Announce && !Engine.IsGame(Output.GetForegroundWindow()))
+                {
+                    Updater.Announce = false;
+                    toast.Say(string.Format(Strings.Get("update_found"), Updater.Latest), true);
+                }
                 if (show.WaitOne(0)) OpenSettings();
                 if (quit.WaitOne(0)) app.Shutdown();
             };
             timer.Start();
+            if (updated) toast.Say(string.Format(Strings.Get("update_done"), Updater.Installed), true);
             if (!background) app.Dispatcher.BeginInvoke((Action)OpenSettings);
             app.Run();
             Engine.SetMouse(false, false);

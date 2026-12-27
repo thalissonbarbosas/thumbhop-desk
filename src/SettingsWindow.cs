@@ -290,6 +290,13 @@ class SettingsWindow : Window
             pause.Change = delegate { config.Pause = !config.Pause; Changed(); };
             pause.Adjust = delegate { pause.Change(); };
             list.Add(pause);
+            list.Add(UpdateRow());
+            Row daily = Make("update", Strings.Get("update_daily"));
+            daily.Detail = Strings.Get("update_daily_detail");
+            daily.Value = OnOff(config.Updates);
+            daily.Change = delegate { config.Updates = !config.Updates; Changed(); };
+            daily.Adjust = delegate { daily.Change(); };
+            list.Add(daily);
             Row reset = Make("reset", Strings.Get("reset"));
             reset.Detail = Strings.Get(confirmReset ? "reset_again" : "reset_detail");
             reset.Change = delegate { if (confirmReset) config.Reset(); confirmReset = !confirmReset; Changed(); };
@@ -297,6 +304,19 @@ class SettingsWindow : Window
         }
         return list;
     }
+
+    static Row UpdateRow()
+    {
+        UpdateState state = Updater.State;
+        Row row = Make("update", state == UpdateState.Available ? string.Format(Strings.Get("update_to"), Updater.Latest) : Strings.Get("update_check"));
+        row.Value = Updater.Installed.ToString();
+        row.Detail = Strings.Get(state == UpdateState.Checking ? "update_checking" : state == UpdateState.Current ? "update_current" : state == UpdateState.Available ? "update_restart"
+            : state == UpdateState.Installing ? "update_installing" : state == UpdateState.Failed ? Updater.Error : "update_idle");
+        row.Change = delegate { if (Updater.State == UpdateState.Available) Updater.Install(); else Updater.Check(false); };
+        return row;
+    }
+
+    public void UpdateChanged() { if (IsVisible && tabs[tab] == "settings") Render(); }
 
     static Row Fixed(List<Row> list, string icon, string title, string keys)
     {

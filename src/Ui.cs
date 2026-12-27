@@ -38,6 +38,7 @@ static class Ui
         { "keyboard", "M10 8h.01 M12 12h.01 M14 8h.01 M16 12h.01 M18 8h.01 M6 8h.01 M7 16h10 M8 12h.01 M4,4h16a2,2 0 0,1 2,2v12a2,2 0 0,1 -2,2h-16a2,2 0 0,1 -2,-2v-12a2,2 0 0,1 2,-2z" },
         { "language", "M5 8l6 6 M4 14l6-6 2-3 M2 5h12 M7 2h1 M22 22l-5-10-5 10 M14 18h6" },
         { "notifications", "M10.268 21a2 2 0 0 0 3.464 0 M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" },
+        { "update", "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4 M7 10l5 5 5-5 M12 15V3" },
         { "power", "M12 2v10 M18.4 6.6a9 9 0 1 1-12.77 .04" },
         { "quick_settings", "M21,4L14,4 M10,4L3,4 M21,12L12,12 M8,12L3,12 M21,20L16,20 M12,20L3,20 M14,2L14,6 M8,10L8,14 M16,18L16,22" },
         { "recents", "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z M2 12a1 1 0 0 0 .58 .91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12 M2 17a1 1 0 0 0 .58 .91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" },
@@ -116,21 +117,18 @@ static class Ui
 
     static DrawingImage logo;
 
-    // Stacked windows with a thumbstick in front, the desktop sibling of the ThumbHop logo. Same drawing as docs/icon.svg.
+    // The thumbstick of the ThumbHop logo, in blue. Same drawing as docs/icon.svg.
     public static DrawingImage Logo
     {
         get
         {
             if (logo != null) return logo;
             var group = new DrawingGroup();
-            Action<uint, string, double> add = (fill, data, stroke) => group.Children.Add(new GeometryDrawing(Brush(Theme.Rgb(fill)), stroke == 0 ? null : new Pen(Brush(Theme.Rgb(0x26215C)), stroke), Geometry.Parse(data)));
-            add(0x26215C, "M24,0H84A24,24 0 0 1 108,24V84A24,24 0 0 1 84,108H24A24,24 0 0 1 0,84V24A24,24 0 0 1 24,0Z", 0);
-            add(0x534AB7, "M43,17H87a7,7 0 0 1 7,7V54a7,7 0 0 1 -7,7H43a7,7 0 0 1 -7,-7V24a7,7 0 0 1 7,-7Z", 0);
-            add(0x7F77DD, "M33,27H79a7,7 0 0 1 7,7V66a7,7 0 0 1 -7,7H33a7,7 0 0 1 -7,-7V34a7,7 0 0 1 7,-7Z", 4);
-            add(0xEEEDFE, "M22,38H70a8,8 0 0 1 8,8V84a8,8 0 0 1 -8,8H22a8,8 0 0 1 -8,-8V46a8,8 0 0 1 8,-8Z", 4);
-            add(0xFCA311, "M16,51V46a6,6 0 0 1 6,-6H70a6,6 0 0 1 6,6V51Z", 0);
-            group.Children.Add(new GeometryDrawing(null, new Pen(Brush(Theme.Rgb(0x26215C)), 5), new EllipseGeometry(new Point(46, 70), 13, 13)));
-            group.Children.Add(new GeometryDrawing(Brush(Theme.Rgb(0x26215C)), null, new EllipseGeometry(new Point(46, 70), 5.5, 5.5)));
+            Action<uint, string> add = (fill, data) => group.Children.Add(new GeometryDrawing(Brush(Theme.Rgb(fill)), null, Geometry.Parse(data)));
+            add(0x0F5CA8, "M26,0h52a26,26 0 0 1 26,26v52a26,26 0 0 1 -26,26h-52a26,26 0 0 1 -26,-26v-52a26,26 0 0 1 26,-26z");
+            add(0xFCA311, "M30,21h44a9,9 0 0 1 0,18h-44a9,9 0 0 1 0,-18z");
+            add(0xF1F2F5, "M43,43h18v14a5,5 0 0 1 -5,5h-8a5,5 0 0 1 -5,-5z");
+            add(0xF1F2F5, "M27,84a25,16 0 0 1 50,0z");
             group.Freeze();
             logo = new DrawingImage(group);
             logo.Freeze();

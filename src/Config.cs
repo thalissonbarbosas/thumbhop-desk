@@ -9,7 +9,7 @@ class Config
 
     public string Language = "", Theme = "Night";
     public int Speed = 100, Scroll = 100;
-    public bool Nvidia, Pause;
+    public bool Nvidia, Pause, Updates;
     public readonly string[] AppIds = { "", "" }, AppNames = { "", "" };
     public readonly int[] Buttons = new int[8]; // by Command, 0 for none
     public readonly SortedDictionary<string, string> Pads = new SortedDictionary<string, string>(); // Bluetooth address to name
@@ -22,7 +22,7 @@ class Config
         Language = "";
         Theme = "Night";
         Speed = Scroll = 100;
-        Pause = true;
+        Pause = Updates = true;
         Nvidia = System.IO.File.Exists(Path.Combine(Environment.SystemDirectory, "nvapi64.dll"));
         var defaults = new[] { Engine.RB, Engine.LB, Engine.A, Engine.Y, Engine.B, Engine.X, Engine.MENU, Engine.L3 };
         defaults.CopyTo(Buttons, 0);
@@ -60,6 +60,7 @@ class Config
             else if (key == "scroll") config.Scroll = Clamp(number);
             else if (key == "nvidia") config.Nvidia = number == 1;
             else if (key == "pause") config.Pause = number == 1;
+            else if (key == "updates") config.Updates = number == 1;
             else if (key == "app1.id") config.AppIds[0] = value;
             else if (key == "app1.name") config.AppNames[0] = value;
             else if (key == "app2.id") config.AppIds[1] = value;
@@ -86,6 +87,7 @@ class Config
         text.AppendLine("scroll=" + Scroll);
         text.AppendLine("nvidia=" + (Nvidia ? 1 : 0));
         text.AppendLine("pause=" + (Pause ? 1 : 0));
+        text.AppendLine("updates=" + (Updates ? 1 : 0));
         for (int i = 0; i < 2; i++)
         {
             text.AppendLine("app" + (i + 1) + ".id=" + AppIds[i]);

@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.0] - 2026-12-27
+
+### Added
+
+- Updates inside the program. It looks for a new version every day and tells you, and the Settings tab installs it. Nothing is installed by itself, and the daily check can be turned off.
+
+### Changed
+
+- New icon, the same thumbstick as ThumbHop, in blue.
+
 ## [1.0.3] - 2026-12-27
 
 ### Added
