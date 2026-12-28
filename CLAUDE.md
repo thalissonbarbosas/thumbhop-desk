@@ -23,4 +23,4 @@ Windows 11 gamepad launcher in C# for the .NET Framework that ships with Windows
 - Conventional commits, one concern each, no `Co-Authored-By`, never `--no-verify`.
 - One PR per concern, squash merge only on Thalisson's go.
 - CI runs only by hand: `gh workflow run ci.yml --ref <branch>`. Never add a push or PR trigger.
-- A release is a PR that bumps `AssemblyVersion` in `src/Program.cs` and adds the `CHANGELOG.md` section, then `release.ps1` on Windows builds the `.exe`, `SHA256SUMS` and `notes.md` for the `vX.Y.Z` GitHub release.
+- A release is a PR that bumps `AssemblyVersion` in `src/Program.cs` and adds the `CHANGELOG.md` section, then `gh workflow run release.yml --ref main` runs `release.ps1` and keeps the `.exe`, `SHA256SUMS` and `notes.md` as an artifact. Check the hash, then publish them as the `vX.Y.Z` GitHub release.
