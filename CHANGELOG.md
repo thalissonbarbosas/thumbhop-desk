@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.1] - 2026-12-27
+
+### Changed
+
+- New icon colors: the thumbstick in indigo on a white background.
+
 ## [1.1.0] - 2026-12-27
 
 ### Added
