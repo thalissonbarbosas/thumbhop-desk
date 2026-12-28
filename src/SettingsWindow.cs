@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -59,6 +61,8 @@ class SettingsWindow : Window
         // Coming here means navigating, even if the cursor was what opened the window.
         Activated += delegate { Engine.SetMouse(false, false); };
     }
+
+    public static Action<string> Browse = address => { try { Process.Start(address); } catch (Win32Exception) { } }; // changed by the tests
 
     public string Where { get { return tabs[tab] + (onTabs ? "" : " " + index); } } // for the tests
 
@@ -297,6 +301,10 @@ class SettingsWindow : Window
             daily.Change = delegate { config.Updates = !config.Updates; Changed(); };
             daily.Adjust = delegate { daily.Change(); };
             list.Add(daily);
+            Row page = Make("link", Strings.Get("github"));
+            page.Detail = Strings.Get("github_detail");
+            page.Change = delegate { Browse(Updater.Page); };
+            list.Add(page);
             Row reset = Make("reset", Strings.Get("reset"));
             reset.Detail = Strings.Get(confirmReset ? "reset_again" : "reset_detail");
             reset.Change = delegate { if (confirmReset) config.Reset(); confirmReset = !confirmReset; Changed(); };

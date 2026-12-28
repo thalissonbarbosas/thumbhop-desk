@@ -18,12 +18,12 @@ class Theme
 
     public static Color Rgb(uint c) { return Color.FromRgb((byte)(c >> 16), (byte)(c >> 8), (byte)c); }
 
-    // The same five themes as ThumbHop for Android.
+    // The same five themes as ThumbHop for Android, but Night and Light use the indigo of this logo.
     public static readonly Theme[] All = {
-        Make("Night", false, 0x101319, 0x0B0D12, 0x1A1E27, 0x262B37, 0xF1F2F5, 0xB3B9C6, 0x8F96A6, 0xFCA311, 0x1A1408),
+        Make("Night", false, 0x101319, 0x0B0D12, 0x1A1E27, 0x262B37, 0xF1F2F5, 0xB3B9C6, 0x8F96A6, 0x7F95EC, 0x10131F),
         Make("OneDark", false, 0x282C34, 0x21252B, 0x31363F, 0x3E4451, 0xE6E9EF, 0xBCC3CF, 0xAAB1BF, 0x61AFEF, 0x16202B),
         Make("Nord", false, 0x2E3440, 0x272C36, 0x3B4252, 0x465063, 0xECEFF4, 0xD0D7E3, 0xBAC3D3, 0x88C0D0, 0x1F2630),
-        Make("Light", true, 0xF5F6F8, 0xE9EBEF, 0xFFFFFF, 0xE1E5EC, 0x1B1F27, 0x4A5160, 0x5E6675, 0xBF5000, 0xFFFFFF),
+        Make("Light", true, 0xF5F6F8, 0xE9EBEF, 0xFFFFFF, 0xE1E5EC, 0x1B1F27, 0x4A5160, 0x5E6675, 0x4657AF, 0xFFFFFF),
         Make("Sand", true, 0xFAF4E8, 0xF0E7D6, 0xFFFCF5, 0xEBDFC8, 0x3A3128, 0x5C5142, 0x6B5F4E, 0x0F766E, 0xFFFFFF) };
 
     public static int Index { get { return Math.Max(0, Array.FindIndex(All, t => t.Name == Engine.Config.Theme)); } }
@@ -42,6 +42,7 @@ static class Ui
         { "power", "M12 2v10 M18.4 6.6a9 9 0 1 1-12.77 .04" },
         { "quick_settings", "M21,4L14,4 M10,4L3,4 M21,12L12,12 M8,12L3,12 M21,20L16,20 M12,20L3,20 M14,2L14,6 M8,10L8,14 M16,18L16,22" },
         { "recents", "M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z M2 12a1 1 0 0 0 .58 .91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12 M2 17a1 1 0 0 0 .58 .91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17" },
+        { "link", "M15 3h6v6 M10 14 21 3 M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" },
         { "reset", "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5" },
         { "speed", "M12 14l4-4 M3.34 19a10 10 0 1 1 17.32 0" },
         { "apps", "M4,3h5a1,1 0 0,1 1,1v5a1,1 0 0,1 -1,1h-5a1,1 0 0,1 -1,-1v-5a1,1 0 0,1 1,-1z M15,3h5a1,1 0 0,1 1,1v5a1,1 0 0,1 -1,1h-5a1,1 0 0,1 -1,-1v-5a1,1 0 0,1 1,-1z M15,14h5a1,1 0 0,1 1,1v5a1,1 0 0,1 -1,1h-5a1,1 0 0,1 -1,-1v-5a1,1 0 0,1 1,-1z M4,14h5a1,1 0 0,1 1,1v5a1,1 0 0,1 -1,1h-5a1,1 0 0,1 -1,-1v-5a1,1 0 0,1 1,-1z" },

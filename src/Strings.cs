@@ -35,6 +35,8 @@ static class Strings
         { "update_no_access", new[] { "Windows did not let the program be replaced in this folder", "O Windows não deixou trocar o programa nesta pasta", "Windows no dejó reemplazar el programa en esta carpeta" } },
         { "update_found", new[] { "Version {0} is available in Settings", "Versão {0} disponível em Ajustes", "Versión {0} disponible en Ajustes" } },
         { "update_done", new[] { "Updated to version {0}", "Atualizado para a versão {0}", "Actualizado a la versión {0}" } },
+        { "github", new[] { "View on GitHub", "Ver no GitHub", "Ver en GitHub" } },
+        { "github_detail", new[] { "Opens the project page in the browser", "Abre a página do projeto no navegador", "Abre la página del proyecto en el navegador" } },
         { "update_daily", new[] { "Look for updates every day", "Procurar atualizações todo dia", "Buscar actualizaciones cada día" } },
         { "update_daily_detail", new[] { "Only tells you. Nothing is installed by itself", "Só avisa. Nada é instalado sozinho", "Solo avisa. No se instala nada solo" } },
         { "pause", new[] { "Pause the game in the menu", "Pausar o jogo no menu", "Pausar el juego en el menú" } },

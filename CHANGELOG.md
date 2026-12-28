@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.2.0] - 2026-12-27
+
+### Added
+
+- "View on GitHub" in the Settings tab opens the project page in the browser.
+
+### Changed
+
+- The Night and Light themes use the indigo of the icon instead of orange.
+
 ## [1.1.1] - 2026-12-27
 
 ### Changed
