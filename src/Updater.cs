@@ -22,7 +22,8 @@ static class Updater
         }
     }
 
-    public static string Releases = "https://github.com/thalissonbarbosas/thumbhop-desk/releases/";
+    public const string Page = "https://github.com/thalissonbarbosas/thumbhop-desk";
+    public static string Releases = Page + "/releases/";
     public static readonly Version Installed = Short(Assembly.GetExecutingAssembly().GetName().Version);
     public static UpdateState State;
     public static Version Latest;

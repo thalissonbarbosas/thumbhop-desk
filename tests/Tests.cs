@@ -162,6 +162,9 @@ static class Tests
         press(Engine.DOWN); Check("left goes back to the tabs when there is nothing to adjust", "mouse", press(Engine.LEFT));
         press(Engine.RIGHT); Check("so does B", "mouse", press(Engine.B));
         press(Engine.A); Check("RB changes the tab from the page too", "apps 0", press(Engine.RB));
+        string opened = null; SettingsWindow.Browse = address => opened = address; window.ShowTab(4);
+        for (int i = 0; i < 6; i++) press(Engine.DOWN);
+        press(Engine.A); Check("View on GitHub opens the project page", "https://github.com/thalissonbarbosas/thumbhop-desk", opened);
         File.Delete(Config.File);
 
         Console.WriteLine(failures == 0 ? "all passed" : failures + " failed");
