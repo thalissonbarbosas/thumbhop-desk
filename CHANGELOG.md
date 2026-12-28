@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.2] - 2026-12-28
+
+### Changed
+
+- The logo symbol is drawn with the same proportions as the Android icon.
+
 ## [1.2.1] - 2026-12-27
 
 ### Changed
