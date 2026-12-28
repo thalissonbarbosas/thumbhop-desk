@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.1] - 2026-12-27
+
+### Changed
+
+- The One Dark and Nord themes use the indigo of the icon too, in lighter shades.
+
 ## [1.2.0] - 2026-12-27
 
 ### Added
