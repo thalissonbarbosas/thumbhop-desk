@@ -32,7 +32,7 @@ Games in exclusive full screen pause while the menu is open, and an online game 
 
 ## Privacy
 
-It reads the controller and the name of the program in front, and stores only your settings on your PC, including your controllers' names and Bluetooth addresses. It goes online only to check GitHub for updates, once a day, which you can turn off, and sends no data about you.
+It reads the controller and the name of the program in front, and stores only your settings on your PC, including your controllers' names and Bluetooth addresses. It goes online only to check GitHub for updates, once a day, which you can turn off, and sends no data about you. [Privacy policy](docs/privacy.md)
 
 ## License
 

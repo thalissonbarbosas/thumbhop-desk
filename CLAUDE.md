@@ -14,7 +14,7 @@ Windows 11 gamepad launcher in C# for the .NET Framework that ships with Windows
 
 - Smallest diff that keeps the design clean; follow the layout of `src/`.
 - No code comments: a name or a smaller method carries the meaning, the reason goes in the PR body.
-- Settings live in `%APPDATA%\ThumbHop Desk`, and "Start with Windows" is a key under `HKCU`. No network except the updater against GitHub releases.
+- Settings live in `%APPDATA%\ThumbHop Desk`, and "Start with Windows" is a key under `HKCU`, or the `startupTask` of the manifest when `Store.Packaged`. No network except the updater against GitHub releases, and none at all when packaged.
 - No dependency for a few lines of code.
 
 ## Git, CI and releases
@@ -24,3 +24,4 @@ Windows 11 gamepad launcher in C# for the .NET Framework that ships with Windows
 - One PR per concern, squash merge only on Thalisson's go.
 - CI runs only by hand: `gh workflow run ci.yml --ref <branch>`. Never add a push or PR trigger.
 - A release is a PR that bumps `AssemblyVersion` in `src/Program.cs` and adds the `CHANGELOG.md` section, then `gh workflow run release.yml --ref main` runs `release.ps1` and keeps the `.exe`, `SHA256SUMS` and `notes.md` as an artifact. Check the hash, then publish them as the `vX.Y.Z` GitHub release.
+- The Store package comes from `gh workflow run msix.yml`, which runs `msix.ps1` and proves the result with `tests/msix.ps1`. See `docs/microsoft-store.md`. Only Thalisson submits it.
