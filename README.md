@@ -1,8 +1,8 @@
 # ThumbHop Desk
 
-Control Windows with an Xbox controller. Open games, switch apps, change the volume, type and move the cursor without a mouse or keyboard.
+Control Windows with an Xbox controller. Open your game launchers, switch apps, change the volume, type and move the cursor without a mouse or keyboard.
 
-The Windows sibling of [ThumbHop](https://github.com/thalissonbarbosas/thumbhop) for Android. In English, Portuguese and Spanish.
+The Windows sibling of [ThumbHop](https://github.com/thalissonbarbosas/thumbhop) for Android. In English, Brazilian Portuguese and Spanish, with dark and light themes.
 
 <p align="center">
   <img src="docs/quick-menu.png" width="49%" alt="Quick menu with two apps, open apps, notifications, quick settings, keyboard, mouse mode and settings">
@@ -26,7 +26,7 @@ To remove it, turn that off, quit from the icon next to the clock, then delete t
 
 Hold **View** for the quick menu.
 
-Games in exclusive full screen pause while the menu is open, and an online game may disconnect. You can turn this off in the settings.
+Games in exclusive full screen pause while the menu is open, and an online game may disconnect. Nothing pauses while a known anti-cheat is running, and you can turn this off in the settings.
 
 [All shortcuts, mouse mode and known limits](docs/guide.md)
 

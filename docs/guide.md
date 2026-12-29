@@ -39,6 +39,10 @@ Games in exclusive full screen are paused while the quick menu is open, because 
 | R3 | Open apps |
 | Menu / View | Enter / Esc |
 
+## Updates
+
+The program looks for a new version every day and tells you, but only installs it when you choose to, in the Settings tab. Versions before 1.1.0 have no updater: download a newer one by hand once.
+
 ## Limits
 
 - While you play, the game still sees the buttons you press for a shortcut.
@@ -57,4 +61,4 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 
 It runs the tests, then puts the program in `out\ThumbHopDesk.exe`.
 
-To release, bump the version in `src\Program.cs`, add its section to `CHANGELOG.md` merge it and run the **Release files** workflow in the Actions tab. It keeps the program, its hash and the notes to publish.
+To release, bump the version in `src\Program.cs`, add its section to `CHANGELOG.md`, merge it and run the **Release files** workflow in the Actions tab. It keeps the program, its hash and the notes to publish.
