@@ -1,0 +1,53 @@
+name: Microsoft Store package
+
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: Package/Identity/Name from Partner Center
+        default: ThumbHopDesk.Test
+        required: true
+      publisher:
+        description: Package/Identity/Publisher from Partner Center
+        default: CN=ThumbHop Desk Test
+        required: true
+      publisher_display_name:
+        description: Package/Properties/PublisherDisplayName from Partner Center
+        default: ThumbHop Desk Test
+        required: true
+      display_name:
+        description: Name reserved in Partner Center
+        default: ThumbHop Desk
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: ./msix.ps1 -Name $env:NAME -Publisher $env:PUBLISHER -PublisherDisplayName $env:PUBLISHER_DISPLAY_NAME -DisplayName $env:DISPLAY_NAME
+        env:
+          NAME: ${{ inputs.name }}
+          PUBLISHER: ${{ inputs.publisher }}
+          PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name }}
+          DISPLAY_NAME: ${{ inputs.display_name }}
+      - run: ./tests/msix.ps1
+        shell: powershell
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        with:
+          name: store-package
+          path: out/store/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
+        if: always()
+        with:
+          name: proof
+          path: |
+            out/proof/packaged.txt
+            out/proof/wack.xml
+          retention-days: 14
