@@ -1,11 +1,15 @@
 using System;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
+using System.Text;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using Windows.ApplicationModel;
 using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("ThumbHop Desk")]
@@ -15,15 +19,59 @@ using Forms = System.Windows.Forms;
 [assembly: AssemblyVersion("1.2.2.0")]
 [assembly: TargetFramework(".NETFramework,Version=v4.8")] // lets WPF follow the scale of each screen
 
+static class Store
+{
+    const int NO_PACKAGE = 15700;
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int GetCurrentPackageFullName(ref int length, StringBuilder name);
+
+    public static bool Packaged = HasPackage();
+
+    static bool HasPackage()
+    {
+        int length = 0;
+        return GetCurrentPackageFullName(ref length, null) != NO_PACKAGE;
+    }
+}
+
 static class Startup
 {
-    const string KEY = @"Software\Microsoft\Windows\CurrentVersion\Run", NAME = "ThumbHop Desk";
+    const string KEY = @"Software\Microsoft\Windows\CurrentVersion\Run", NAME = "ThumbHop Desk", TASK = "ThumbHopDesk";
+
+    public static Func<StartupTaskState> TaskState = () => PackageTask().State;
+
+    static StartupTask PackageTask() { return Task.Run(() => StartupTask.GetAsync(TASK).AsTask()).Result; }
+
+    public static bool Locked
+    {
+        get
+        {
+            if (!Store.Packaged) return false;
+            StartupTaskState state = TaskState();
+            return state != StartupTaskState.Enabled && state != StartupTaskState.Disabled;
+        }
+    }
 
     public static bool On
     {
-        get { using (var key = Registry.CurrentUser.OpenSubKey(KEY)) return key != null && key.GetValue(NAME) != null; }
+        get
+        {
+            if (Store.Packaged)
+            {
+                StartupTaskState state = TaskState();
+                return state == StartupTaskState.Enabled || state == StartupTaskState.EnabledByPolicy;
+            }
+            using (var key = Registry.CurrentUser.OpenSubKey(KEY)) return key != null && key.GetValue(NAME) != null;
+        }
         set
         {
+            if (Store.Packaged)
+            {
+                StartupTask task = PackageTask();
+                if (value) Task.Run(() => task.RequestEnableAsync().AsTask()).Wait();
+                else task.Disable();
+                return;
+            }
             using (var key = Registry.CurrentUser.CreateSubKey(KEY))
             {
                 if (value) key.SetValue(NAME, "\"" + Assembly.GetExecutingAssembly().Location + "\" --background");

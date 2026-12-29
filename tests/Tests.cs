@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Windows.ApplicationModel;
 
 // Tests.exe            checks the shortcuts and mouse mode with simulated reports; nothing is sent to Windows
 // Tests.exe icon FILE  writes the program's icon
@@ -42,6 +43,8 @@ static class Tests
         Config.File = Path.Combine(Path.GetTempPath(), "thumbhop-desk-test.ini");
         if (args.Length == 2 && args[0] == "icon") { WriteIcon(args[1]); return 0; }
         if (args.Length == 2 && args[0] == "docs") { WriteDocs(args[1]); return 0; }
+        if (args.Length == 2 && args[0] == "assets") { WriteAssets(args[1]); return 0; }
+        if (args.Length == 2 && args[0] == "packaged") return CheckPackage(args[1]);
 
         Output.Hook = log.Add;
         Engine.Clock = () => now;
@@ -165,10 +168,43 @@ static class Tests
         string opened = null; SettingsWindow.Browse = address => opened = address; window.ShowTab(4);
         for (int i = 0; i < 6; i++) press(Engine.DOWN);
         press(Engine.A); Check("View on GitHub opens the project page", "https://github.com/thalissonbarbosas/thumbhop-desk", opened);
+        Check("the tests have no package", !Store.Packaged);
+        Check("without a package Windows does not lock the startup", !Startup.Locked);
+        Store.Packaged = true;
+        Updater.Check(false); Check("the Store version never looks for updates", "Idle", Updater.State.ToString());
+        StartupTaskState task = StartupTaskState.Disabled; Startup.TaskState = () => task;
+        Func<string> startup = () => Startup.On + " " + Startup.Locked;
+        Check("the startup task is off", "False False", startup());
+        task = StartupTaskState.Enabled; Check("or on", "True False", startup());
+        task = StartupTaskState.EnabledByPolicy; Check("or on by policy", "True True", startup());
+        task = StartupTaskState.DisabledByPolicy; Check("or off by policy", "False True", startup());
+        task = StartupTaskState.DisabledByUser; Check("or off in the settings of Windows", "False True", startup());
+        window.ShowTab(4); press(Engine.DOWN); press(Engine.DOWN); press(Engine.A);
+        Check("which only Windows can turn on again", "ms-settings:startupapps", opened);
+        press(Engine.DOWN); press(Engine.DOWN); press(Engine.A);
+        Check("the Store version has no update rows", "https://github.com/thalissonbarbosas/thumbhop-desk", opened);
         File.Delete(Config.File);
 
         Console.WriteLine(failures == 0 ? "all passed" : failures + " failed");
         return failures == 0 ? 0 : 1;
+    }
+
+    static int CheckPackage(string file)
+    {
+        using (var report = new StreamWriter(file))
+        {
+            Console.SetOut(report);
+            try
+            {
+                Check("the package is detected", Store.Packaged);
+                Check("the startup task starts off", !Startup.On);
+                Startup.On = true; Check("it turns on", Startup.On);
+                Startup.On = false; Check("and off", !Startup.On);
+            }
+            catch (Exception e) { failures++; report.WriteLine(e); }
+            report.WriteLine(failures == 0 ? "all passed" : failures + " failed");
+        }
+        return failures;
     }
 
     static BitmapSource Draw(Visual visual, double width, double height, double scale)
@@ -185,16 +221,28 @@ static class Tests
         using (var stream = new MemoryStream()) { encoder.Save(stream); return stream.ToArray(); }
     }
 
+    static byte[] LogoPng(int size)
+    {
+        var visual = new DrawingVisual();
+        using (DrawingContext context = visual.RenderOpen()) context.DrawImage(Ui.Logo, new Rect(0, 0, size, size));
+        return Png(Draw(visual, size, size, 1));
+    }
+
+    static void WriteAssets(string folder)
+    {
+        foreach (var logo in new Dictionary<string, int> { { "StoreLogo", 50 }, { "Square44x44Logo", 44 }, { "Square150x150Logo", 150 } })
+            foreach (int scale in new[] { 100, 125, 150, 200, 400 })
+                File.WriteAllBytes(Path.Combine(folder, logo.Key + ".scale-" + scale + ".png"), LogoPng((int)Math.Round(logo.Value * scale / 100.0, MidpointRounding.AwayFromZero)));
+        foreach (int size in new[] { 16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256 })
+            foreach (string form in new[] { "", "_altform-unplated", "_altform-lightunplated" })
+                File.WriteAllBytes(Path.Combine(folder, "Square44x44Logo.targetsize-" + size + form + ".png"), LogoPng(size));
+    }
+
     static void WriteIcon(string file)
     {
         int[] sizes = { 16, 20, 24, 32, 40, 48, 64, 128, 256 };
         var images = new List<byte[]>();
-        foreach (int size in sizes)
-        {
-            var visual = new DrawingVisual();
-            using (DrawingContext context = visual.RenderOpen()) context.DrawImage(Ui.Logo, new Rect(0, 0, size, size));
-            images.Add(Png(Draw(visual, size, size, 1)));
-        }
+        foreach (int size in sizes) images.Add(LogoPng(size));
         using (var writer = new BinaryWriter(File.Create(file)))
         {
             writer.Write((short)0); writer.Write((short)1); writer.Write((short)sizes.Length);

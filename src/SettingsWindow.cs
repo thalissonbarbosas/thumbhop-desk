@@ -59,7 +59,7 @@ class SettingsWindow : Window
         Closing += (s, e) => { e.Cancel = true; Leave(); Hide(); };
         IsVisibleChanged += delegate { if (IsVisible) { onTabs = true; Render(); } };
         // Coming here means navigating, even if the cursor was what opened the window.
-        Activated += delegate { Engine.SetMouse(false, false); };
+        Activated += delegate { Engine.SetMouse(false, false); UpdateChanged(); };
     }
 
     public static Action<string> Browse = address => { try { Process.Start(address); } catch (Win32Exception) { } }; // changed by the tests
@@ -283,9 +283,9 @@ class SettingsWindow : Window
             language.Change = delegate { language.Adjust(1); };
             list.Add(language);
             Row startup = Make("power", Strings.Get("startup"));
-            startup.Detail = Strings.Get("startup_detail");
+            startup.Detail = Strings.Get(Startup.Locked ? "startup_locked" : "startup_detail");
             startup.Value = OnOff(Startup.On);
-            startup.Change = delegate { Startup.On = !Startup.On; Render(); };
+            startup.Change = delegate { if (Startup.Locked) Browse("ms-settings:startupapps"); else Startup.On = !Startup.On; Render(); };
             startup.Adjust = delegate { startup.Change(); };
             list.Add(startup);
             Row pause = Make("control", Strings.Get("pause"));
@@ -294,13 +294,16 @@ class SettingsWindow : Window
             pause.Change = delegate { config.Pause = !config.Pause; Changed(); };
             pause.Adjust = delegate { pause.Change(); };
             list.Add(pause);
-            list.Add(UpdateRow());
-            Row daily = Make("update", Strings.Get("update_daily"));
-            daily.Detail = Strings.Get("update_daily_detail");
-            daily.Value = OnOff(config.Updates);
-            daily.Change = delegate { config.Updates = !config.Updates; Changed(); };
-            daily.Adjust = delegate { daily.Change(); };
-            list.Add(daily);
+            if (!Store.Packaged)
+            {
+                list.Add(UpdateRow());
+                Row daily = Make("update", Strings.Get("update_daily"));
+                daily.Detail = Strings.Get("update_daily_detail");
+                daily.Value = OnOff(config.Updates);
+                daily.Change = delegate { config.Updates = !config.Updates; Changed(); };
+                daily.Adjust = delegate { daily.Change(); };
+                list.Add(daily);
+            }
             Row page = Make("link", Strings.Get("github"));
             page.Detail = Strings.Get("github_detail");
             page.Change = delegate { Browse(Updater.Page); };
@@ -427,7 +430,7 @@ class SettingsWindow : Window
         title.Margin = new Thickness(4, 0, 0, 4);
         DockPanel.SetDock(title, Dock.Top);
         page.Children.Add(title);
-        string hint = chooseSlot >= 0 ? "apps_hint" : renaming != null ? "" : tabs[tab] + "_hint";
+        string hint = chooseSlot >= 0 ? "apps_hint" : renaming != null ? "" : tabs[tab] == "settings" && Store.Packaged ? "settings_hint_store" : tabs[tab] + "_hint";
         if (hint != "")
         {
             var sub = Ui.Text(Strings.Get(hint), 14, t.Secondary);
