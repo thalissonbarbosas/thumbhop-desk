@@ -1,6 +1,6 @@
 # ThumbHop Desk
 
-Windows 11 gamepad launcher in C# for the .NET Framework that ships with Windows: no SDK, no NuGet, built with `csc.exe` by `build.ps1`. Sibling of ThumbHop for Android. See `README.md` for the shortcuts.
+Windows 11 gamepad launcher in C# for the .NET Framework that ships with Windows: no SDK, no NuGet, built with `csc.exe` by `build.ps1`. Sibling of ThumbHop for Android. See `docs/guide.md` for the shortcuts, the limits and the build.
 
 ## Tests
 
