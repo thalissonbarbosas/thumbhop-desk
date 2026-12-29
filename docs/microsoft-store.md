@@ -24,6 +24,8 @@ gh workflow run msix.yml --ref main \
 
 The workflow also signs a copy with a certificate made for that run, installs it, opens it, checks the startup task and runs the Windows App Certification Kit. The `proof` artifact has the reports.
 
+The kit passes overall. Its optional **Blocked executables** check fails because the program opens the apps the user chose, which Windows in S mode restricts. [Optional checks do not count for the Store](https://learn.microsoft.com/windows/uwp/debug-test-perf/windows-desktop-bridge-app-tests).
+
 On a Windows PC with the Windows SDK, `msix.ps1` takes the same values and writes to `out\store`.
 
 The version comes from `AssemblyVersion` in `src\Program.cs`. The fourth part must stay 0, which the Store reserves, and each submission needs a higher version. ([source](https://learn.microsoft.com/windows/apps/publish/publish-your-app/msix/app-package-requirements))
