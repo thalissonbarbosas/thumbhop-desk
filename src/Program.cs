@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
 using System.Text;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using Windows.ApplicationModel;
+using Windows.Foundation;
 using Forms = System.Windows.Forms;
 
 [assembly: AssemblyTitle("ThumbHop Desk")]
@@ -40,7 +40,13 @@ static class Startup
 
     public static Func<StartupTaskState> TaskState = () => PackageTask().State;
 
-    static StartupTask PackageTask() { return Task.Run(() => StartupTask.GetAsync(TASK).AsTask()).Result; }
+    static StartupTask PackageTask() { return Wait(StartupTask.GetAsync(TASK)); }
+
+    static T Wait<T>(IAsyncOperation<T> operation)
+    {
+        while (operation.Status == AsyncStatus.Started) Thread.Sleep(5);
+        return operation.GetResults();
+    }
 
     public static bool Locked
     {
@@ -68,7 +74,7 @@ static class Startup
             if (Store.Packaged)
             {
                 StartupTask task = PackageTask();
-                if (value) Task.Run(() => task.RequestEnableAsync().AsTask()).Wait();
+                if (value) Wait(task.RequestEnableAsync());
                 else task.Disable();
                 return;
             }
