@@ -12,7 +12,7 @@ $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64
 $cert = New-SelfSignedCertificate -Type Custom -Subject $identity.Publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -NotAfter (Get-Date).AddDays(1) `
     -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
 try {
-    Export-Certificate $cert -FilePath "$proof\test.cer" | Out-Null
+    Export-Certificate -Cert $cert -FilePath "$proof\test.cer" | Out-Null
     Import-Certificate "$proof\test.cer" -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
     & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $signed
     if ($LASTEXITCODE) { throw 'signtool failed.' }
