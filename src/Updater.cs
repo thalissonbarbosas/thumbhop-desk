@@ -47,7 +47,7 @@ static class Updater
 
     public static void Check(bool quiet)
     {
-        if (State == UpdateState.Checking || State == UpdateState.Installing) return;
+        if (Store.Packaged || State == UpdateState.Checking || State == UpdateState.Installing) return;
         next = DateTime.UtcNow.AddDays(1);
         Work(UpdateState.Checking, delegate
         {
